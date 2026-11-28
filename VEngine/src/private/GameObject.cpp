@@ -5,7 +5,12 @@
 
 VEngine::GameObject::GameObject(std::string inName)
 {
-	this->objectName = inName;
+	if (inName.empty()) 
+	{
+		this->objectName = "New GameObject (" + std::to_string(Scene::activeScenes[0]->gameObjects.size()) + ")";
+	}
+	else
+		this->objectName = inName;
 	Scene::activeScenes[0]->RegisterGO(this);
 	owningScene = Scene::activeScenes[0];
 	transform.SetOwningGameObject(this);

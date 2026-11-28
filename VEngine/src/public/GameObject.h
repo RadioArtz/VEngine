@@ -16,9 +16,9 @@ namespace VEngine
 		std::string objectName = "GameObject";
 		std::vector<Component*> components{};
 		GameObject(std::string inName = "GameObject");
-		~GameObject() {};
 		Transform transform;
 		bool allowTickBeforeBeginPlay = false;
+
 
 	protected:
 		class Scene* owningScene = nullptr;
@@ -66,5 +66,14 @@ namespace VEngine
 		void SetParent(Transform* newParent) { transform.SetParent(newParent); }
 #pragma endregion
 
+
+
+		~GameObject() 
+		{
+			for (Component* comp : components)
+			{
+				delete comp;
+			}
+		}
 	};
 }

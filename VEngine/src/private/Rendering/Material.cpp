@@ -1,4 +1,5 @@
 #include "Rendering/Material.h"
+std::vector<VEngine::Material*> VEngine::Material::materialsRegistry;
 
 int VEngine::Material::QueryParams()
 {
@@ -51,6 +52,8 @@ int VEngine::Material::InitializeMaterial(ShaderDef* inShaderDef)
         return -1;
 
     QueryParams();
+
+    Material::RegisterMaterial(this);
     return 0;
 }
 

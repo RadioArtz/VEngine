@@ -120,6 +120,7 @@
     <ClCompile Include="src\private\Game.cpp" />
     <ClCompile Include="src\private\Scene.cpp" />
     <ClCompile Include="src\private\Rendering\StaticMeshComponent.cpp" />
+    <ClCompile Include="src\private\Rendering\ModelLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Lib\imgui\backends\imgui_impl_glfw.h" />
@@ -176,6 +177,13 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="content\shaders\litDefault.frag">
+      <FileType>Document</FileType>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)/game/content/shaders</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/game/content/shaders</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="content\shaders\litTextureless.frag">
       <FileType>Document</FileType>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)/game/content/shaders</DestinationFolders>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/game/content/shaders</DestinationFolders>

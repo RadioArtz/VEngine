@@ -36,6 +36,11 @@ namespace VEngine
             "game/content/shaders/unlitDefault.vert",
             "game/content/shaders/litDefault.frag");
 
+        ShaderDef LitUntextured = ShaderDef(
+            "BasicLitUntexturedMaterial",
+            "game/content/shaders/unlitDefault.vert",
+            "game/content/shaders/litTextureless.frag");
+
         std::shared_ptr<Material> testmaterial;
 
         GameObject cameraObject = GameObject("CamHolder");
@@ -53,7 +58,7 @@ namespace VEngine
             cameraObject.AddComponent<FreeCamControler>();
 
             testChild.SetParent(&testObject);
-            testmaterial = std::make_shared<Material>(basicLitDef, false);
+            testmaterial = std::make_shared<Material>(LitUntextured, false);
 
             PrepareShader(testmaterial, false);
             testmaterial->SetMaterialParam("_time", 0.0f);
@@ -76,13 +81,13 @@ namespace VEngine
         {
             Scene::OnUpdate(deltaTime);
             RenderUI();
-
+            /*
             if (Game::Get().loader.meshes.size() != 0 && !meshApplied) 
             {
                 meshApplied = true;
                 testObject.AddComponent<StaticMeshComponent>(Game::Get().loader.meshes[0], testmaterial);
             }
-                
+            */
 
             InputTick(EngineWindow->GetInternalGLFWwindow(), deltaTime);
         } 
@@ -93,19 +98,22 @@ namespace VEngine
         
             testLight.specularColor.Intensity = 5.0f;
 
-            testmaterial->SetMaterialParam("_ambientColor", Game::Get().bgColor);
-            testmaterial->SetMaterialParam("diffuseColor", glm::vec3(1));
-            testmaterial->SetMaterialParam("diffuseLightColor", (testLight.diffuseColor.Color * testLight.diffuseColor.Intensity));
+            for (Material* mat : Material::materialsRegistry) 
+            {
+                mat->SetMaterialParam("_ambientColor", Game::Get().bgColor);
+                mat->SetMaterialParam("diffuseColor", glm::vec3(1));
+                mat->SetMaterialParam("diffuseLightColor", (testLight.diffuseColor.Color * testLight.diffuseColor.Intensity));
 
-            testmaterial->SetMaterialParam("specularHardness", testLight.specularHardness);
-            testmaterial->SetMaterialParam("specularLightColor", (testLight.specularColor.Color * testLight.specularColor.Intensity));
+                mat->SetMaterialParam("specularHardness", testLight.specularHardness);
+                mat->SetMaterialParam("specularLightColor", (testLight.specularColor.Color * testLight.specularColor.Intensity));
 
-            testmaterial->SetMaterialParam("_viewPos", cameraObject.transform.GetLocation());
-            testmaterial->SetMaterialParam("_view", cameraObject.GetComponent<Camera>()->GetViewMatrix());
-            testmaterial->SetMaterialParam("_projection", cameraObject.GetComponent<Camera>()->GetProjectionMatrix());
+                mat->SetMaterialParam("_viewPos", cameraObject.transform.GetLocation());
+                mat->SetMaterialParam("_view", cameraObject.GetComponent<Camera>()->GetViewMatrix());
+                mat->SetMaterialParam("_projection", cameraObject.GetComponent<Camera>()->GetProjectionMatrix());
 
-
-                
+                mat->SetMaterialParam("lightPosition", cameraObject.transform.GetLocation());
+            }
+            
             Scene::OnRender(deltaTime);
 
             ImGui::Render();

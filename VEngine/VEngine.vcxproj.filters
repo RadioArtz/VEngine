@@ -87,6 +87,9 @@
     <ClCompile Include="src\private\Tests\LifecycleTestComponent.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\private\Rendering\ModelLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\public\Window\VgineWindow.h">
@@ -187,5 +190,6 @@
       <Filter>Resource Files</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="content\shaders\litDefault.frag" />
+    <CopyFileToFolders Include="content\shaders\litTextureless.frag" />
   </ItemGroup>
 </Project>

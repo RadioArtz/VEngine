@@ -128,45 +128,66 @@ float rot[3]{ 0,0,0 };
 
 void DrawHierarchyElement(VEngine::GameObject* go)
 {
+    if (!go)
+    {
+        __debugbreak();
+        return;
+    }
+
     ImGui::PushID(go);
     if (ImGui::TreeNode(go->objectName.c_str()))
     {
         VEngine::Transform* trans = &go->transform;
-        loc[0] = trans->GetLocation().x;
-        loc[1] = trans->GetLocation().y;
-        loc[2] = trans->GetLocation().z;
-        ImGui::DragFloat3("Location", (float*)&loc);
-        trans->SetRelativeLocation(loc[0], loc[1], loc[2]);
 
-        rot[0] = trans->GetRotation().x;
-        rot[1] = trans->GetRotation().y;
-        rot[2] = trans->GetRotation().z;
-        ImGui::DragFloat3("Rotation", (float*)&rot);
-        trans->SetRelativeRotation(rot[0], rot[1], rot[2]);
+        float loc[3] = {
+            trans->GetLocation().x,
+            trans->GetLocation().y,
+            trans->GetLocation().z
+        };
+        if (ImGui::DragFloat3("Location", loc))
+        {
+            trans->SetRelativeLocation(loc[0], loc[1], loc[2]);
+        }
 
+        float rot[3] = {
+            trans->GetRotation().x,
+            trans->GetRotation().y,
+            trans->GetRotation().z
+        };
+        if (ImGui::DragFloat3("Rotation", rot))
+        {
+            trans->SetRelativeRotation(rot[0], rot[1], rot[2]);
+        }
 
         for (VEngine::Component* comp : go->components)
         {
+            if (!comp) continue;
+
+            ImGui::PushID(comp);
             if (ImGui::TreeNode(typeid(*comp).name()))
             {
                 if (typeid(*comp) == typeid(VEngine::Component))
                 {
                     // render stuff depending on component type
+                    ImGui::TreePop();
                 }
                 ImGui::TreePop();
             }
+            ImGui::PopID();
         }
+
+        for (VEngine::Transform* childTrans : go->transform.children)
+        {
+            if (childTrans && childTrans->owningGameObject)
+            {
+                DrawHierarchyElement(childTrans->owningGameObject);
+            }
+        }
+
         ImGui::TreePop();
     }
-
-    for (VEngine::Transform* trans : go->transform.children)
-    {
-        ImGui::Indent(10.0f);
-        DrawHierarchyElement(trans->owningGameObject);
-    }
-
     ImGui::PopID();
-};
+}
 
 std::string input = "C:/Users/mathi/Downloads/viking_room.obj";
 void RenderImportDialog()
@@ -181,7 +202,8 @@ void RenderImportDialog()
     ImGui::SameLine();
     ImGui::InputText("Model Path", &input);
     if (pressed)
-        VEngine::Game::Get().loader.loadModel(input);
+        //VEngine::Game::Get().loader.loadModel(input);
+        VEngine::Game::Get().loader.ImportModelAsHierarchy(input);
 
     ImGui::End();
 };

@@ -7,11 +7,13 @@
 #include <iostream>
 #include <filesystem>
 #include <vector>
-
+#include <Rendering/Shader.h>
+#include <Rendering/Material.h>
 
 namespace VEngine
 {
-    class Material;
+    class GameObject;
+
     class Model 
     {
     public:
@@ -25,8 +27,18 @@ namespace VEngine
         std::string directory;
         std::vector<std::shared_ptr<Mesh>> meshes;
 
+        ShaderDef DefaultUntextured = ShaderDef(
+            "BasicLitUntexturedMaterial",
+            "game/content/shaders/unlitDefault.vert",
+            "game/content/shaders/litTextureless.frag");
+
+        std::shared_ptr<Material> defaultMaterial;
+
+
         void loadModel(std::string path)
         {
+
+
             Assimp::Importer import;
             const aiScene* scene = import.ReadFile(path, aiProcess_Triangulate | aiProcessPreset_TargetRealtime_Fast | aiProcess_OptimizeMeshes);
 
@@ -53,6 +65,10 @@ namespace VEngine
                 processNode(node->mChildren[i], scene);
             }
         }
+
+        std::vector<std::shared_ptr<Mesh>> importingMeshes;
+
+        void processNodeAsGameObjects(aiNode* node, const aiScene* scene, GameObject* parent);
 
         std::shared_ptr<Mesh> processMesh(aiMesh* mesh, const aiScene* scene)
         {
@@ -104,5 +120,7 @@ namespace VEngine
 
             return std::make_shared<Mesh>(vertices, indices);
         }
+
+        void ImportModelAsHierarchy(std::string path);
     };
 }

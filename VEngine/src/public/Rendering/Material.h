@@ -27,7 +27,15 @@ namespace VEngine
 
 	class Material
 	{
+
 	public:
+		
+		static std::vector<Material*> materialsRegistry;
+		static void RegisterMaterial(Material* inMaterial) 
+		{
+			materialsRegistry.push_back(inMaterial);
+		}
+
 		Material() {};
 		Material(ShaderDef inShaderDef, bool autoInitialize) 
 		{
