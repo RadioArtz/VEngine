@@ -7,9 +7,12 @@
 void RenderSceneHierarchy();
 void RenderImportDialog();
 void RenderEngineUI();
+
+void DrawInspector();
 void DrawHierarchyElement(VEngine::GameObject* go);
+void DrawInspectorElement(VEngine::Component* comp);
 
-
+VEngine::GameObject* selectedGO;
 
 
 int VEngine::Game::EngineInit()
@@ -71,6 +74,7 @@ void VEngine::Game::RenderEngineUI()
 {
     RenderEngineMenuBar();
     RenderSceneHierarchy();
+    DrawInspector();
     
     if (ImportDialogOpen)
         RenderImportDialog();
@@ -133,61 +137,128 @@ void DrawHierarchyElement(VEngine::GameObject* go)
         __debugbreak();
         return;
     }
-
     ImGui::PushID(go);
-    if (ImGui::TreeNode(go->objectName.c_str()))
+
+    bool hasChildren = false;
+
+    for (VEngine::Transform* childTrans : go->transform.children)
     {
-        VEngine::Transform* trans = &go->transform;
-
-        float loc[3] = {
-            trans->GetLocation().x,
-            trans->GetLocation().y,
-            trans->GetLocation().z
-        };
-        if (ImGui::DragFloat3("Location", loc))
+        if (childTrans && childTrans->owningGameObject)
         {
-            trans->SetRelativeLocation(loc[0], loc[1], loc[2]);
+            hasChildren = true;
+            break;
         }
+    }
 
-        float rot[3] = {
-            trans->GetRotation().x,
-            trans->GetRotation().y,
-            trans->GetRotation().z
-        };
-        if (ImGui::DragFloat3("Rotation", rot))
+    ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
+
+    if (selectedGO == go)
+        nodeFlags |= ImGuiTreeNodeFlags_Selected;
+
+    if (!hasChildren)
+        nodeFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+    bool nodeIsOpen = ImGui::TreeNodeEx(go->objectName.c_str(), nodeFlags);
+
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+        selectedGO = go;
+
+    if (nodeIsOpen && hasChildren)
+    {
+        for (VEngine::Transform* child : go->transform.children) 
         {
-            trans->SetRelativeRotation(rot[0], rot[1], rot[2]);
-        }
-
-        for (VEngine::Component* comp : go->components)
-        {
-            if (!comp) continue;
-
-            ImGui::PushID(comp);
-            if (ImGui::TreeNode(typeid(*comp).name()))
+            if (child && child->owningGameObject) 
             {
-                if (typeid(*comp) == typeid(VEngine::Component))
-                {
-                    // render stuff depending on component type
-                    ImGui::TreePop();
-                }
-                ImGui::TreePop();
-            }
-            ImGui::PopID();
-        }
-
-        for (VEngine::Transform* childTrans : go->transform.children)
-        {
-            if (childTrans && childTrans->owningGameObject)
-            {
-                DrawHierarchyElement(childTrans->owningGameObject);
+                DrawHierarchyElement(child->owningGameObject);
             }
         }
-
         ImGui::TreePop();
     }
     ImGui::PopID();
 }
+
+
+
+void DrawInspector() 
+{
+    if (!selectedGO)
+        return;
+
+    float _inspLoc[3] = {
+        selectedGO->transform.GetLocation().x,
+        selectedGO->transform.GetLocation().y,
+        selectedGO->transform.GetLocation().z
+    };
+    float _inspRot[3] = {
+        selectedGO->transform.GetRotation().x,
+        selectedGO->transform.GetRotation().y,
+        selectedGO->transform.GetRotation().z
+    };
+    float _inspScale[3] = {
+        selectedGO->transform.GetScale().x,
+        selectedGO->transform.GetScale().y,
+        selectedGO->transform.GetScale().z
+    };
+
+    ImGui::Begin("Inspector");
+    ImGui::SetWindowSize(ImVec2(256, 512));
+
+#pragma region transform drawing
+    ImGui::PushID(selectedGO);
+    if (ImGui::BeginChild("InspectorChild", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
+    {
+        ImGui::SeparatorText("Transform");
+        if (ImGui::DragFloat3("Location", _inspLoc)) 
+        {
+            selectedGO->transform.SetRelativeLocation(_inspLoc[0], _inspLoc[1], _inspLoc[2]);
+        }
+        if (ImGui::DragFloat3("Rotation", _inspRot))
+        {
+            selectedGO->transform.SetRelativeRotation(_inspRot[0], _inspRot[1], _inspRot[2]);
+        }
+        if (ImGui::DragFloat3("Scale", _inspScale))
+        {
+            selectedGO->transform.SetRelativeScale(_inspScale[0], _inspScale[1], _inspScale[2]);
+        }
+    }
+    ImGui::EndChild();
+    ImGui::PopID();
+#pragma endregion
+
+
+    if (selectedGO) 
+    {
+        for (VEngine::Component* comp : selectedGO->components) 
+        {
+            DrawInspectorElement(comp);
+        }
+    }
+
+    ImGui::End();
+    
+}
+
+
+
+
+void DrawInspectorElement(VEngine::Component* comp)
+{
+    ImGui::PushID(comp);
+    if (ImGui::BeginChild("InspectorChild", ImVec2(0,0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
+    {
+        //if (ImGui::BeginMenu("CompInspector")) 
+        //{
+        //    ImGui::SeparatorText(typeid(*comp).name());
+        //    ImGui::EndMenu();
+        //}
+        ImGui::SeparatorText(typeid(*comp).name());
+        comp->DrawInspectorGUI();
+
+    }
+    ImGui::EndChild();
+    ImGui::PopID();
+}
+
 
 std::string input = "C:/Users/mathi/Downloads/viking_room.obj";
 void RenderImportDialog()

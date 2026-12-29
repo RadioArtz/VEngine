@@ -18,6 +18,7 @@ namespace VEngine
 		virtual void OnBeginPlay() {};
 		virtual void OnUpdate(double deltaTime) {};
 		virtual void OnRender(double deltaTime) {}
+		virtual void DrawInspectorGUI() {};
 
 		friend class GameObject;
 

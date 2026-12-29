@@ -14,5 +14,6 @@ namespace VEngine
 		std::shared_ptr<Material> material;
 		StaticMeshComponent(std::shared_ptr<Mesh> inMesh, std::shared_ptr<Material> inMaterial) : mesh(std::move(inMesh)), material(std::move(inMaterial)) {}
 		void OnRender(double deltaTime) override;
+		void DrawInspectorGUI() override;
 	};
 }

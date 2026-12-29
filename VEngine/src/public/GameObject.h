@@ -61,6 +61,7 @@ namespace VEngine
 			return comps;
 		};
 
+
 #pragma region Convenience Helpers
 		void SetParent(GameObject* newParent) { transform.SetParent(&newParent->transform); }
 		void SetParent(Transform* newParent) { transform.SetParent(newParent); }
