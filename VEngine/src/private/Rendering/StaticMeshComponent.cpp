@@ -14,5 +14,15 @@ void VEngine::StaticMeshComponent::OnRender(double deltaTime)
 
 void VEngine::StaticMeshComponent::DrawInspectorGUI()
 {
-	ImGui::Text("oogabooga");
+	if (ImGui::BeginChild("Mesh", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
+	{
+		ImGui::Text("Mesh:");
+	}
+	ImGui::EndChild();
+
+    if (ImGui::BeginChild("Materials", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY))
+    {
+		ImGui::Text("Materials:");
+    }
+    ImGui::EndChild();
 }
